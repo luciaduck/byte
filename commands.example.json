@@ -1,0 +1,30 @@
+{
+  "title": "What shall we do?",
+  "dir": ".",
+  "actions": [
+    {
+      "name": "Status",
+      "steps": [["git", "status"]]
+    },
+    {
+      "name": "Commit",
+      "description": "everything, with your message",
+      "confirm": true,
+      "questions": [{ "id": "message", "text": "Commit message" }],
+      "steps": [
+        ["git", "add", "-A"],
+        ["git", "commit", "-m", "{{message}}"]
+      ],
+      "onError": "Nothing was pushed."
+    },
+    {
+      "name": "Push",
+      "description": "runs when you close byte",
+      "defer": true,
+      "steps": [["git", "push"]]
+    }
+  ],
+  "texts": {
+    "done": "✓ All good"
+  }
+}
