@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/charmbracelet/huh"
+	"github.com/charmbracelet/lipgloss"
 )
 
 type Question struct {
@@ -144,6 +145,16 @@ func now() []string {
 	return []string{"{{time}}", time.Now().Format(texts["timeFormat"])}
 }
 
+// theme leaves text in the terminal's own colors, so that it stays readable
+// on both light and dark backgrounds.
+func theme() *huh.Theme {
+	t := huh.ThemeBase()
+	button := lipgloss.NewStyle().Padding(0, 2).MarginRight(1)
+	t.Focused.FocusedButton = button.Reverse(true)
+	t.Focused.BlurredButton = button
+	return t
+}
+
 func run(a Action, dir string) error {
 	values := now()
 	for _, q := range a.Questions {
@@ -154,7 +165,7 @@ func run(a Action, dir string) error {
 					return errors.New(text("empty"))
 				}
 				return nil
-			}).Run()
+			}).WithTheme(theme()).Run()
 		if err != nil {
 			return err
 		}
@@ -164,7 +175,7 @@ func run(a Action, dir string) error {
 	if a.Confirm {
 		var ok bool
 		err := huh.NewConfirm().Title(text("confirm", "action", a.Name)).
-			Affirmative(text("yes")).Negative(text("no")).Value(&ok).Run()
+			Affirmative(text("yes")).Negative(text("no")).Value(&ok).WithTheme(theme()).Run()
 		if err != nil || !ok {
 			return err
 		}
@@ -350,7 +361,7 @@ func start() error {
 		}
 		options = append(options, huh.NewOption(text("exit"), -1))
 
-		err := huh.NewSelect[int]().Title(c.Title).Options(options...).Value(&choice).Run()
+		err := huh.NewSelect[int]().Title(c.Title).Options(options...).Value(&choice).WithTheme(theme()).Run()
 		if errors.Is(err, huh.ErrUserAborted) || (err == nil && choice < 0) {
 			return sendPending(c)
 		}
